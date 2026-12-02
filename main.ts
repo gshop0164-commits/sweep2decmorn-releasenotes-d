@@ -9,14 +9,20 @@ const snoozeNote =
 const MIN_CHARS = 1;
 const MAX_CHARS = 160;
 
-if (snoozeNote.length < MIN_CHARS || snoozeNote.length > MAX_CHARS) {
-  throw new Error(
-    `changelog line must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${snoozeNote.length}`,
-  );
+// The gate is 1-160 characters. Validate with a helper so the limit is one
+// named place instead of a magic number in the middle of the program.
+function checkGate(line: string): void {
+  if (line.length < MIN_CHARS || line.length > MAX_CHARS) {
+    throw new Error(
+      `changelog line must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${line.length}`,
+    );
+  }
+  if (line.trim() === "") {
+    throw new Error("changelog line must not be blank");
+  }
 }
-if (snoozeNote.trim() === "") {
-  throw new Error("changelog line must not be blank");
-}
+
+checkGate(snoozeNote);
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(out, { recursive: true });
